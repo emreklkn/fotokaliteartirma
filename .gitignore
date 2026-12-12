@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+engine/
+*.zip
+test.log
+test-screen.png
+.env
