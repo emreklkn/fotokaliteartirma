@@ -1,0 +1,73 @@
+<Window x:Class="Duru.Studio" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Duru • Fotoğraf stüdyosu" Width="1120" Height="730" MinWidth="835" MinHeight="590" Background="#101316" Foreground="#F5F6F8" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="OnFile">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#30373D"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Padding" Value="18,11"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="9"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".84"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".38"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="RadioButton"><Setter Property="Foreground" Value="#E5E9EB"/><Setter Property="Margin" Value="0,6,14,6"/><Setter Property="Cursor" Value="Hand"/></Style>
+  <Style TargetType="TextBlock" x:Key="sub"><Setter Property="Foreground" Value="#A8B3BC"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="13"/></Style>
+ </Window.Resources>
+ <DockPanel Margin="24,18,24,16">
+  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+   <Button DockPanel.Dock="Right" Content="＋  Fotoğraf aç" Click="Open" x:Name="Pick"/>
+   <TextBlock FontSize="26" FontWeight="Bold" VerticalAlignment="Center" Foreground="#92EBD2">◈  Duru</TextBlock>
+   <TextBlock Margin="20,6,0,0" Style="{StaticResource sub}" VerticalAlignment="Center">Fotoğraf stüdyosu</TextBlock>
+  </DockPanel>
+  <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+   <ProgressBar x:Name="Progress" Height="3" Visibility="Hidden" Foreground="#92EBD2"/>
+   <TextBlock x:Name="Status" Margin="0,7,0,0" Style="{StaticResource sub}" Text="Fotoğraflarınız bu bilgisayarda işlenir."/>
+  </StackPanel>
+  <Border DockPanel.Dock="Right" Background="#1B2025" CornerRadius="15" Width="304" Padding="20" Margin="16,0,0,0">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom">
+     <Button x:Name="Run" Content="Kaliteyi artır" Background="#92EBD2" Foreground="#10261F" Click="Start" IsEnabled="False"/>
+     <Button x:Name="Save" Margin="0,9,0,0" Content="Farklı kaydet" Click="Export" IsEnabled="False"/>
+    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel x:Name="Settings" RadioButton.Checked="Changed">
+      <TextBlock FontSize="19" FontWeight="SemiBold" Margin="0,0,0,10">İyileştirme</TextBlock>
+      <RadioButton x:Name="Photo" Content="Fotoğraf   ·   Real-ESRGAN" IsChecked="True"/>
+      <RadioButton x:Name="Art" Content="Çizim   ·   Anime 6B"/>
+      <RadioButton x:Name="Local" Content="Çevrimdışı   ·   Uyarlamalı"/>
+      <TextBlock x:Name="Hint" Style="{StaticResource sub}" Margin="0,6,0,0"/>
+      <Button x:Name="Install" Click="Download" Margin="0,10,0,0" Content="AI modellerini indir" Padding="8,8"/>
+      <Separator Margin="0,17,0,13" Background="#384149"/>
+      <TextBlock FontWeight="SemiBold">Çıktı boyutu</TextBlock>
+      <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+       <RadioButton Content="1×" x:Name="One"/><RadioButton Content="2×" x:Name="Two" IsChecked="True"/><RadioButton Content="4×"/>
+      </StackPanel>
+      <TextBlock x:Name="SizeInfo" Style="{StaticResource sub}"/>
+      <DockPanel Margin="0,20,0,6"><TextBlock x:Name="Amount" DockPanel.Dock="Right" Foreground="#92EBD2"/><TextBlock FontWeight="SemiBold">Etki</TextBlock></DockPanel>
+      <Slider x:Name="Strength" Minimum="0" Maximum="100" Value="85" ValueChanged="Mix" IsSnapToTickEnabled="True" TickFrequency="5"/>
+      <TextBlock Style="{StaticResource sub}" Margin="0,6,0,15">Daha doğal bir görünüm için etkiyi azaltın.</TextBlock>
+     </StackPanel>
+    </ScrollViewer>
+   </DockPanel>
+  </Border>
+  <Border CornerRadius="15" Background="#171B1F" BorderBrush="#2A3137" BorderThickness="1" Padding="16">
+   <DockPanel>
+    <TextBlock DockPanel.Dock="Top" x:Name="NameInfo" TextTrimming="CharacterEllipsis" Style="{StaticResource sub}" TextWrapping="NoWrap"/>
+    <DockPanel DockPanel.Dock="Bottom" Visibility="Hidden" x:Name="Compare" Margin="0,15,0,0">
+     <TextBlock DockPanel.Dock="Left" Margin="0,0,12,0">Önce</TextBlock><TextBlock DockPanel.Dock="Right" Margin="12,0,0,0">Sonra</TextBlock>
+     <Slider x:Name="Split" Minimum="0" Maximum="1" Value=".5" ValueChanged="Cut" IsMoveToPointEnabled="True"/>
+    </DockPanel>
+    <Grid Margin="0,12,0,0" x:Name="CanvasArea" SizeChanged="Cut" ClipToBounds="True">
+     <Image x:Name="Before" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <Grid x:Name="Overlay"><Image x:Name="After" RenderOptions.BitmapScalingMode="HighQuality"/></Grid>
+     <Rectangle x:Name="Line" Width="2" Fill="#92EBD2" HorizontalAlignment="Left" Visibility="Hidden"/>
+     <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center">
+      <Path Stroke="#92EBD2" StrokeThickness="2.5" HorizontalAlignment="Center" Data="M 7,2 H 55 Q 61,2 61,8 V 45 Q 61,51 55,51 H 7 Q 1,51 1,45 V 8 Q 1,2 7,2 Z M 1,40 L 19,23 36,40 46,31 61,46 M 46,15 A 5,5 0 1 1 45.99,15 Z"/>
+      <TextBlock FontSize="22" FontWeight="SemiBold" Margin="0,18,0,6">Fotoğrafı buraya bırakın</TextBlock>
+      <TextBlock Style="{StaticResource sub}" HorizontalAlignment="Center">JPG, PNG, BMP veya TIFF</TextBlock>
+      <Button Content="Dosya seç" Click="Open" HorizontalAlignment="Center" Margin="0,22,0,0"/>
+     </StackPanel>
+    </Grid>
+   </DockPanel>
+  </Border>
+ </DockPanel>
+</Window>
