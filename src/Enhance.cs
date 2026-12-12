@@ -29,11 +29,11 @@ static class Enhance
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
             using (var stream = File.Create(zip))
-            {
-                using var response = await http.GetAsync(Url,token);
-                response.EnsureSuccessStatusCode();
-                await response.Content.CopyToAsync(stream,token);
-            }
+                {
+                    using var response = await http.GetAsync(Url,token);
+                    response.EnsureSuccessStatusCode();
+                    await response.Content.CopyToAsync(stream,token);
+                }
             ZipFile.ExtractToDirectory(zip,dir);
             if(Locate(dir,Photo)==null || Locate(dir,Art)==null) throw new IOException("Paket içinde model dosyaları bulunamadı.");
         }

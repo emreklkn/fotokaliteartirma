@@ -1,16 +1,29 @@
 # Duru | Windows x64
 
-Duru, fotoğrafları bilgisayarınızda işleyen bir WPF uygulamasıdır. Real-ESRGAN ile GPU üzerinde veya fotoğraftan öğrenen uyarlamalı yöntemle CPU üzerinde çalışır.
+Duru, fotoğrafları Windows üzerinde yerel olarak iyileştiren bir WPF uygulamasıdır. Real-ESRGAN modunda ekran kartını, çevrimdışı modda işlemciyi kullanır.
 
-## Derleme ve test
+## GitHub'dan indirip çalıştırma
 
-Windows üzerinde .NET 9 SDK ile proje dizininde çalıştırın.
+Bu depo kaynak kodunu içerir. GitHub'ın **Code → Download ZIP** seçeneğiyle indirdiğiniz arşivi çıkarın. Windows'ta [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) kurulu olmalıdır. `README.md` dosyasının ve `src` klasörünün bulunduğu depo kökünde PowerShell açıp şu komutu çalıştırın.
 
-    dotnet build -c Release
-    dotnet bin/Release/net9.0-windows/Duru.dll --test
-    dotnet run -c Release
+```powershell
+dotnet run --project .\src\Duru.csproj -c Release
+```
 
-Test sentetik görüntüyle çevrimdışı işleme, çıktı boyutları ve dosya kaydını denetler. test.log ve test-screen.png üretir. GPU testi için modelleri indirin, bir fotoğrafı 2× işleyip karşılaştırın.
+Derlemeden sonra uygulamayı `src\bin\Release\net9.0-windows\Duru.exe` yolundan açabilirsiniz. DLL ve JSON dosyalarını uygulamayla aynı klasörde bırakın.
+
+## Windows paketi oluşturma
+
+Derleme çıktısını ayrı bir klasörde toplamak ve ZIP oluşturmak için depo kökünde çalıştırın.
+
+```powershell
+dotnet publish .\src\Duru.csproj -c Release --self-contained false -o .\bin\paket
+if ($LASTEXITCODE -eq 0) {
+    Compress-Archive -Path .\bin\paket\* -DestinationPath .\bin\Duru-Windows.zip -Force
+}
+```
+
+Paketi başka bir bilgisayarda kullanmak için ZIP'in tamamını çıkarıp Duru.exe dosyasını açın. .NET Windows Desktop Runtime 9 veya 10 gerekir. Model dosyaları ilk kullanımda ayrıca indirilir.
 
 ## Başlangıç
 
@@ -28,9 +41,21 @@ Test sentetik görüntüyle çevrimdışı işleme, çıktı boyutları ve dosya
 
 ## Elle kurulum ve kaynaklar
 
-GPU için Vulkan destekli ekran kartı ve güncel sürücü gerekir. Otomatik indirme başarısız olursa [resmi ZIP paketini](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip) Duru.exe yanındaki engine klasörüne çıkarın. Motorun yanındaki models klasörünün yerini değiştirmeyin. Yalnızca güvendiğiniz paketi kullanın, uygulama buradaki çalıştırılabilir dosyayı başlatır.
+Vulkan destekli ekran kartı ve güncel sürücü gerekir. Otomatik indirme başarısız olursa aşağıdaki resmi ZIP'i Duru.exe yanındaki engine klasörüne çıkarın. Motorun yanındaki models klasörünün yerini değiştirmeyin. Yalnızca güvendiğiniz paketi kullanın, uygulama buradaki çalıştırılabilir dosyayı başlatır.
+
+https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip
 
 Duru kaynak kodu MIT lisanslıdır. Ayrı indirilen motor ve ağırlıklar kendi lisanslarına tabidir.
-
 - https://github.com/xinntao/Real-ESRGAN
 - https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan
+- Alternatif araştırma konusu olan SwinIR, gürültü ve JPEG izleri için ayrı modeller sunar. Bu sürüme dahil değildir. https://github.com/JingyunLiang/SwinIR
+
+## Geliştirme
+
+Windows ve .NET 9 SDK ile depo kökünde çalıştırın.
+
+    dotnet build src/Duru.csproj -c Release
+    dotnet src/bin/Release/net9.0-windows/Duru.dll --test
+
+Test sentetik görüntüyle çevrimdışı işleme, çıktı boyutları ve dosya kaydını denetler. test.log ve test-screen.png üretir. GPU testi için modelleri indirin, bir fotoğrafı 2× işleyip karşılaştırın.
+
